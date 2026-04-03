@@ -1,5 +1,6 @@
 import unittest
 
+from app_service import run_scenario, run_trade
 from engine import SentinelClawEngine
 from models import TradeRequest
 
@@ -66,6 +67,17 @@ class SentinelClawTests(unittest.TestCase):
             self.assertGreaterEqual(entry.size, 0.0)
             self.assertIn(entry.result, {"ALLOWED", "BLOCKED"})
             self.assertIn(entry.drift_level, {"CLEAR", "WARN", "BLOCK"})
+
+    def test_app_service_returns_live_payload_shape(self) -> None:
+        payload = run_trade("NVDA", 1500.0, requested_by="test-service")
+        self.assertEqual(payload["validation"]["result"], "ALLOWED")
+        self.assertEqual(payload["request"]["ticker"], "NVDA")
+        self.assertEqual(len(payload["audit_log"]), 3)
+
+    def test_scenario_service_blocks_drift_demo(self) -> None:
+        payload = run_scenario("b")
+        self.assertEqual(payload["validation"]["result"], "BLOCKED")
+        self.assertEqual(payload["validation"]["drift_level"], "BLOCK")
 
 
 if __name__ == "__main__":

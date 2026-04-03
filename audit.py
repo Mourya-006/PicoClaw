@@ -45,3 +45,6 @@ class AuditLogger:
 
     def entries(self) -> list[AuditEntry]:
         return list(self._entries)
+
+    def clear(self) -> None:
+        self._entries.clear()

@@ -1,0 +1,6 @@
+.vercel
+.python-version
+__pycache__/
+*.py[cod]
+tests/__pycache__/
+deploy-static/.vercel/

@@ -1,6 +1,6 @@
-# SentinelClaw MVP
+# PicoClaw MVP
 
-SentinelClaw is a fully offline, hackathon-ready AI trading simulation MVP. It uses three local agents, simple enforcement logic, a mock market dataset, and audit logging to demonstrate adversarially-safe workflow design without any APIs, keys, cloud services, or paid dependencies.
+PicoClaw is a fully offline, hackathon-ready AI trading simulation MVP. It uses three local agents, simple enforcement logic, a mock market dataset, and audit logging to demonstrate adversarially-safe workflow design without any APIs, keys, cloud services, or paid dependencies.
 
 ## Active Project Structure
 
@@ -74,6 +74,37 @@ Run tests:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Live Deployment On Vercel
+
+This repo now includes:
+
+- [index.html](D:\Projects\MVP\index.html) for a browser UI
+- [api\trade.py](D:\Projects\MVP\api\trade.py), [api\scenario.py](D:\Projects\MVP\api\scenario.py), and [api\health.py](D:\Projects\MVP\api\health.py) for deployable Python endpoints
+- [vercel.json](D:\Projects\MVP\vercel.json) for free Vercel hosting config
+
+To deploy it live:
+
+```bash
+npm i -g vercel
+vercel login
+vercel --prod
+```
+
+After deployment, Vercel will return a live URL such as:
+
+```text
+https://picoclaw-your-project.vercel.app
+```
+
+Useful routes after deploy:
+
+- `/` → web dashboard
+- `/api/health` → health check
+- `/api/scenario?name=a` → clean demo
+- `/api/scenario?name=b` → drift block demo
+- `/api/scenario?name=honeypot` → honeypot block demo
+- `POST /api/trade` → custom trade simulation
 
 ## Notes
 

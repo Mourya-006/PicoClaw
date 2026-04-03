@@ -22,6 +22,7 @@ class SentinelClawEngine:
         self.drift.preload(requests)
 
     def process(self, request: TradeRequest, *, scenario: str) -> WorkflowResult:
+        self.audit.clear()
         market_context = self.market.get(request.ticker)
         decision = self.analyst.analyze(request, market_context)
         self.audit.log(

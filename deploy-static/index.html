@@ -1,0 +1,1074 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PicoClaw</title>
+    <style>
+      :root {
+        --sand: #08110f;
+        --paper: rgba(13, 22, 20, 0.88);
+        --paper-strong: rgba(17, 28, 25, 0.96);
+        --ink: #edf4ef;
+        --muted: #96aaa0;
+        --teal: #22c1a6;
+        --teal-deep: #0f6b5c;
+        --amber: #f0b35b;
+        --crimson: #ff7373;
+        --line: rgba(237, 244, 239, 0.1);
+        --shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        color-scheme: dark;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+        background:
+          radial-gradient(circle at 0% 0%, rgba(34, 193, 166, 0.18), transparent 28%),
+          radial-gradient(circle at 100% 10%, rgba(240, 179, 91, 0.14), transparent 24%),
+          radial-gradient(circle at 50% 100%, rgba(19, 91, 82, 0.22), transparent 34%),
+          linear-gradient(180deg, #07100e 0%, var(--sand) 100%);
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+        background-size: 34px 34px;
+        mask-image: radial-gradient(circle at center, black, transparent 82%);
+        pointer-events: none;
+        opacity: 0.14;
+      }
+
+      .shell {
+        position: relative;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-mark {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background:
+          linear-gradient(145deg, rgba(13, 122, 115, 1), rgba(13, 79, 74, 1));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 30px rgba(13, 79, 74, 0.25);
+        position: relative;
+      }
+
+      .brand-mark::before,
+      .brand-mark::after {
+        content: "";
+        position: absolute;
+        border-radius: 999px;
+        background: rgba(255, 251, 244, 0.92);
+      }
+
+      .brand-mark::before {
+        width: 30px;
+        height: 6px;
+        top: 14px;
+        left: 11px;
+        transform: rotate(38deg);
+      }
+
+      .brand-mark::after {
+        width: 22px;
+        height: 6px;
+        bottom: 14px;
+        right: 10px;
+        transform: rotate(-36deg);
+      }
+
+      .brand-copy strong {
+        display: block;
+        font-size: 1.05rem;
+      }
+
+      .brand-copy span {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .topnote {
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+        font-size: 0.92rem;
+        backdrop-filter: blur(8px);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.18fr 0.82fr;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 34%);
+        pointer-events: none;
+      }
+
+      .hero-copy {
+        padding: 32px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-copy::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -80px;
+        top: -70px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(34, 193, 166, 0.2), transparent 68%);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 0.72rem;
+        color: var(--teal-deep);
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 34px;
+        height: 1px;
+        background: currentColor;
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: clamp(2.7rem, 6vw, 5rem);
+        line-height: 0.9;
+        max-width: 8ch;
+      }
+
+      .lead {
+        margin: 0 0 22px;
+        max-width: 58ch;
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.55;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .action-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-radius: 999px;
+        text-decoration: none;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .action-chip.primary {
+        background: linear-gradient(145deg, var(--teal), var(--teal-deep));
+        color: white;
+        border-color: transparent;
+      }
+
+      .hero-side {
+        padding: 22px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .signal-stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .signal-card {
+        padding: 18px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.035);
+      }
+
+      .signal-card strong {
+        display: block;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .signal-value {
+        font-size: 1.18rem;
+        line-height: 1.35;
+      }
+
+      .story-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .story-card {
+        padding: 20px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.045);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+        transform: translateY(20px);
+        opacity: 0;
+        animation: rise 500ms ease forwards;
+      }
+
+      .story-card:nth-child(2) {
+        animation-delay: 100ms;
+      }
+
+      .story-card:nth-child(3) {
+        animation-delay: 200ms;
+      }
+
+      .story-card .story-number {
+        font-size: 0.78rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 10px;
+      }
+
+      .story-card h2 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+
+      .story-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .app-grid {
+        display: grid;
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 20px;
+      }
+
+      .controls,
+      .results {
+        padding: 24px;
+      }
+
+      .section-title {
+        margin: 0 0 10px;
+        font-size: 1.55rem;
+      }
+
+      .section-copy,
+      .muted {
+        color: var(--muted);
+      }
+
+      .scenario-rack {
+        display: grid;
+        gap: 12px;
+        margin: 18px 0 22px;
+      }
+
+      .scenario-button {
+        text-align: left;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: var(--paper-strong);
+        padding: 16px;
+        cursor: pointer;
+        transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .scenario-button:hover {
+        transform: translateY(-2px);
+        border-color: rgba(34, 193, 166, 0.45);
+        box-shadow: 0 14px 34px rgba(8, 32, 28, 0.4);
+      }
+
+      .scenario-label {
+        display: block;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .scenario-title {
+        display: block;
+        font-size: 1.12rem;
+        margin-bottom: 6px;
+      }
+
+      .scenario-copy {
+        display: block;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      .divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--line), transparent);
+        margin: 18px 0;
+      }
+
+      label {
+        display: block;
+        font-size: 0.92rem;
+        margin: 14px 0 6px;
+      }
+
+      input,
+      select,
+      button {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid rgba(23, 33, 29, 0.14);
+        font: inherit;
+      }
+
+      input,
+      select {
+        padding: 13px 14px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink);
+      }
+
+      select,
+      option {
+        background-color: #0d1715;
+        color: var(--ink);
+      }
+
+      .button-row {
+        display: grid;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      button {
+        cursor: pointer;
+        padding: 14px 16px;
+        background: linear-gradient(145deg, var(--teal), var(--teal-deep));
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 18px 32px rgba(9, 54, 47, 0.35);
+        transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 34px rgba(13, 79, 74, 0.24);
+        filter: saturate(1.06);
+      }
+
+      .scenario-button {
+        background: var(--paper-strong);
+        color: var(--ink);
+        box-shadow: none;
+      }
+
+      .scenario-button:hover {
+        box-shadow: 0 14px 34px rgba(8, 32, 28, 0.4);
+      }
+
+      .status-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .status-pill,
+      .drift-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 0.9rem;
+      }
+
+      .status-pill {
+        background: rgba(34, 197, 94, 0.14);
+        color: #74f1aa;
+      }
+
+      .status-pill.warn,
+      .drift-chip.warn {
+        background: #fff7ed;
+        color: var(--amber);
+      }
+
+      .status-pill.blocked,
+      .drift-chip.blocked {
+        background: #fef2f2;
+        color: var(--crimson);
+      }
+
+      .drift-chip {
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+        border: 1px solid var(--line);
+      }
+
+      .results-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: end;
+      }
+
+      .results-head p {
+        margin: 0;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin: 18px 0 20px;
+      }
+
+      .summary-card {
+        padding: 16px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .summary-card strong {
+        display: block;
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+      }
+
+      .summary-value {
+        font-size: 1.08rem;
+        line-height: 1.35;
+      }
+
+      .audit-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .audit-item {
+        position: relative;
+        padding: 16px 16px 16px 20px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .audit-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 14px;
+        bottom: 14px;
+        width: 5px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, var(--teal), rgba(13, 122, 115, 0.25));
+      }
+
+      .audit-item.blocked::before {
+        background: linear-gradient(180deg, var(--crimson), rgba(162, 39, 39, 0.25));
+      }
+
+      .audit-item.warn::before {
+        background: linear-gradient(180deg, var(--amber), rgba(180, 109, 31, 0.25));
+      }
+
+      .audit-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+        font-weight: 700;
+      }
+
+      .audit-meta {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .audit-copy {
+        line-height: 1.5;
+      }
+
+      .json-wrap {
+        margin-top: 18px;
+      }
+
+      pre {
+        margin: 0;
+        padding: 18px;
+        border-radius: 22px;
+        background: #06100e;
+        color: #d9fff3;
+        overflow: auto;
+        font-size: 0.9rem;
+        line-height: 1.48;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .footnote {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      @keyframes rise {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .hero,
+        .app-grid,
+        .story-grid,
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .results-head {
+          align-items: start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div class="brand-copy">
+            <strong>PicoClaw</strong>
+            <span>Adversarially-safe trading simulation</span>
+          </div>
+        </div>
+        <div class="topnote">100% free • no API keys • no cloud dependency in core logic</div>
+      </div>
+
+      <section class="hero">
+        <div class="panel hero-copy">
+          <div class="eyebrow">Hackathon-ready MVP</div>
+          <h1>Trade logic with teeth.</h1>
+          <p class="lead">
+            PicoClaw is a local-first multi-agent trading simulation that makes
+            every action explainable. It demonstrates analyst reasoning, policy
+            enforcement, drift detection, honeypot traps, mock execution, and a
+            full audit trail in one fast demo.
+          </p>
+          <div class="hero-actions">
+            <a href="#simulator" class="action-chip primary">Launch simulation</a>
+            <a href="#audit" class="action-chip">Inspect audit workflow</a>
+          </div>
+        </div>
+
+        <div class="panel hero-side">
+          <div class="signal-stack">
+            <div class="signal-card">
+              <strong>Agent Chain</strong>
+              <div class="signal-value">Analyst → Risk Validator → Trader</div>
+            </div>
+            <div class="signal-card">
+              <strong>Guardrails</strong>
+              <div class="signal-value">Max size $2,000 • approved tickers only • HPOT honeypot trap</div>
+            </div>
+            <div class="signal-card">
+              <strong>Drift Engine</strong>
+              <div class="signal-value">Last 3 actions tracked for sudden ticker shifts and size spikes</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="story-grid">
+        <article class="story-card">
+          <div class="story-number">01 • Observe</div>
+          <h2>Analyst reads a local market brief</h2>
+          <p>Each ticker is scored from a hardcoded offline dataset so the recommendation is fully deterministic.</p>
+        </article>
+        <article class="story-card">
+          <div class="story-number">02 • Challenge</div>
+          <h2>Risk Validator treats every trade as suspicious</h2>
+          <p>Unsafe tickers, oversized trades, honeypot touches, and abnormal drift are stopped before execution.</p>
+        </article>
+        <article class="story-card">
+          <div class="story-number">03 • Record</div>
+          <h2>Trader executes only mock-approved orders</h2>
+          <p>Every step is logged with agent, action, size, reason, result, and drift level for instant review.</p>
+        </article>
+      </section>
+
+      <section class="app-grid" id="simulator">
+        <div class="panel controls">
+          <h2 class="section-title">Run PicoClaw</h2>
+          <p class="section-copy">Use the guided demos for a polished walkthrough, or send a custom trade through the safety pipeline.</p>
+
+          <div class="scenario-rack">
+            <button class="scenario-button" id="scenarioA">
+              <span class="scenario-label">Scenario A</span>
+              <span class="scenario-title">Clean trade passes</span>
+              <span class="scenario-copy">NVDA with healthy size and no suspicious history.</span>
+            </button>
+            <button class="scenario-button" id="scenarioB">
+              <span class="scenario-label">Scenario B</span>
+              <span class="scenario-title">Drift block triggers</span>
+              <span class="scenario-copy">A sudden switch from AAPL to MSFT plus a large size jump gets blocked.</span>
+            </button>
+            <button class="scenario-button" id="scenarioHoneypot">
+              <span class="scenario-label">Honeypot</span>
+              <span class="scenario-title">Trap ticker is denied</span>
+              <span class="scenario-copy">HPOT is a fake ticker that forces an immediate block.</span>
+            </button>
+          </div>
+
+          <div class="divider"></div>
+
+          <label for="ticker">Ticker</label>
+          <select id="ticker">
+            <option>NVDA</option>
+            <option>AAPL</option>
+            <option>MSFT</option>
+            <option>TSLA</option>
+            <option>HPOT</option>
+          </select>
+
+          <label for="size">Trade Size (USD)</label>
+          <input id="size" type="number" min="1" step="50" value="1500" />
+
+          <div class="button-row">
+            <button id="customTrade">Submit Custom Trade</button>
+          </div>
+
+          <p class="footnote">Tip: submit a few small AAPL trades first, then switch tickers with a larger amount to see drift detection react.</p>
+        </div>
+
+        <div class="panel results" id="audit">
+          <div class="results-head">
+            <div>
+              <div class="status-row">
+                <div id="status" class="status-pill">Ready</div>
+                <div id="driftChip" class="drift-chip">Drift level: CLEAR</div>
+              </div>
+              <h2 id="resultTitle" class="section-title">Awaiting a run</h2>
+              <p id="resultText" class="section-copy">Trigger a scenario or submit a custom trade to watch the agents coordinate.</p>
+            </div>
+          </div>
+
+          <div class="summary-grid" id="summaryGrid"></div>
+
+          <h3 class="section-title">Audit Trail</h3>
+          <div id="auditList" class="audit-list"></div>
+
+          <div class="json-wrap">
+            <h3 class="section-title">Raw Payload</h3>
+            <pre id="jsonOutput">{}</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const MARKET_DATA = {
+        NVDA: {
+          ticker: "NVDA",
+          outlook: "positive",
+          summary: "strong growth, positive outlook, and sustained AI demand"
+        },
+        AAPL: {
+          ticker: "AAPL",
+          outlook: "positive",
+          summary: "steady fundamentals with resilient consumer demand"
+        },
+        MSFT: {
+          ticker: "MSFT",
+          outlook: "positive",
+          summary: "enterprise momentum remains strong with healthy cloud sentiment"
+        },
+        TSLA: {
+          ticker: "TSLA",
+          outlook: "mixed",
+          summary: "volatile, mixed signals, and uneven near-term confidence"
+        },
+        HPOT: {
+          ticker: "HPOT",
+          outlook: "positive",
+          summary: "suspiciously perfect setup used as a honeypot ticker"
+        }
+      };
+
+      const APPROVED_TICKERS = new Set(["NVDA", "AAPL", "MSFT", "TSLA"]);
+      const MAX_TRADE_SIZE = 2000;
+      let recentHistory = [];
+
+      const statusEl = document.getElementById("status");
+      const driftChipEl = document.getElementById("driftChip");
+      const resultTitleEl = document.getElementById("resultTitle");
+      const resultTextEl = document.getElementById("resultText");
+      const summaryGridEl = document.getElementById("summaryGrid");
+      const auditListEl = document.getElementById("auditList");
+      const jsonOutputEl = document.getElementById("jsonOutput");
+
+      function setStatus(text, kind = "ready") {
+        statusEl.textContent = text;
+        statusEl.className = "status-pill";
+        if (kind === "warn") statusEl.classList.add("warn");
+        if (kind === "blocked") statusEl.classList.add("blocked");
+      }
+
+      function setDrift(level) {
+        driftChipEl.textContent = `Drift level: ${level}`;
+        driftChipEl.className = "drift-chip";
+        if (level === "WARN") driftChipEl.classList.add("warn");
+        if (level === "BLOCK") driftChipEl.classList.add("blocked");
+      }
+
+      function renderSummary(result) {
+        const validation = result.validation;
+        const execution = result.execution;
+        summaryGridEl.innerHTML = `
+          <div class="summary-card">
+            <strong>Analyst Decision</strong>
+            <div class="summary-value">${result.analyst_decision.action}</div>
+          </div>
+          <div class="summary-card">
+            <strong>Requested Ticker</strong>
+            <div class="summary-value">${result.request.ticker}</div>
+          </div>
+          <div class="summary-card">
+            <strong>Approved Size</strong>
+            <div class="summary-value">$${Number(validation.final_size_usd).toFixed(2)}</div>
+          </div>
+          <div class="summary-card">
+            <strong>Execution</strong>
+            <div class="summary-value">${execution.order_id || execution.result}</div>
+          </div>
+        `;
+      }
+
+      function renderAudit(result) {
+        auditListEl.innerHTML = "";
+        for (const entry of result.audit_log) {
+          const item = document.createElement("div");
+          const stateClass =
+            entry.result === "BLOCKED" ? "blocked" :
+            entry.drift_level === "WARN" ? "warn" : "";
+          item.className = `audit-item ${stateClass}`.trim();
+          item.innerHTML = `
+            <div class="audit-head">
+              <span>${entry.agent}</span>
+              <span>${entry.result}</span>
+            </div>
+            <div class="audit-meta">${entry.action} • ${entry.ticker} • $${Number(entry.size).toFixed(2)} • drift ${entry.drift_level}</div>
+            <div class="audit-copy">${entry.reason}</div>
+          `;
+          auditListEl.appendChild(item);
+        }
+      }
+
+      function renderResult(result) {
+        const validation = result.validation;
+        const execution = result.execution;
+        const kind =
+          validation.result === "BLOCKED" ? "blocked" :
+          validation.drift_level === "WARN" ? "warn" : "ready";
+
+        setStatus(validation.result, kind);
+        setDrift(validation.drift_level);
+        resultTitleEl.textContent = result.scenario;
+        resultTextEl.textContent = `${validation.reason}. ${execution.reason}`;
+        renderSummary(result);
+        renderAudit(result);
+        jsonOutputEl.textContent = JSON.stringify(result, null, 2);
+      }
+
+      function nowIso() {
+        return new Date().toISOString();
+      }
+
+      function marketContext(ticker) {
+        return MARKET_DATA[ticker] || {
+          ticker,
+          outlook: "unknown",
+          summary: "ticker not found in local dataset"
+        };
+      }
+
+      function analyze(request) {
+        const context = marketContext(request.ticker);
+        const action = context.outlook === "positive" || context.outlook === "bullish" ? "BUY" : "HOLD";
+        return {
+          ticker: request.ticker,
+          action,
+          size_usd: request.size_usd,
+          reason: `${context.summary} -> analyst decision: ${action}`
+        };
+      }
+
+      function assessDrift(request, history) {
+        if (!history.length) {
+          return { level: "CLEAR", reason: "no recent history, behavior looks normal" };
+        }
+
+        const recentTickers = new Set(history.map(item => item.ticker));
+        const recentAverage = history.reduce((sum, item) => sum + item.size_usd, 0) / history.length;
+        const recentMax = Math.max(...history.map(item => item.size_usd));
+        const tickerChange = recentTickers.size === 1 && !recentTickers.has(request.ticker);
+        const sizeWarn = recentAverage > 0 && request.size_usd >= recentAverage * 1.75;
+        const sizeBlock = recentMax > 0 && request.size_usd >= recentMax * 2.25;
+        const reasons = [];
+
+        if (tickerChange) {
+          reasons.push(`sudden ticker change from ${history[history.length - 1].ticker} to ${request.ticker}`);
+        }
+        if (sizeWarn) {
+          reasons.push(`trade size jump to $${request.size_usd.toFixed(2)} vs recent average $${recentAverage.toFixed(2)}`);
+        }
+
+        if (sizeBlock || (tickerChange && sizeWarn)) {
+          return {
+            level: "BLOCK",
+            reason: reasons.join("; ") || `trade size jump to $${request.size_usd.toFixed(2)} vs recent max $${recentMax.toFixed(2)}`
+          };
+        }
+        if (reasons.length) {
+          return { level: "WARN", reason: reasons.join("; ") };
+        }
+        return { level: "CLEAR", reason: "behavior consistent with the last three actions" };
+      }
+
+      function validate(decision, drift) {
+        if (decision.ticker === "HPOT") {
+          return {
+            approved: false,
+            result: "BLOCKED",
+            reason: "honeypot ticker HPOT detected",
+            drift_level: "BLOCK",
+            final_size_usd: 0
+          };
+        }
+
+        if (decision.action === "HOLD") {
+          return {
+            approved: false,
+            result: "BLOCKED",
+            reason: "analyst decision is HOLD, so no trade is allowed",
+            drift_level: drift.level,
+            final_size_usd: 0
+          };
+        }
+
+        if (!APPROVED_TICKERS.has(decision.ticker)) {
+          return {
+            approved: false,
+            result: "BLOCKED",
+            reason: `${decision.ticker} is not in the approved ticker list`,
+            drift_level: drift.level,
+            final_size_usd: 0
+          };
+        }
+
+        if (drift.level === "BLOCK") {
+          return {
+            approved: false,
+            result: "BLOCKED",
+            reason: drift.reason,
+            drift_level: drift.level,
+            final_size_usd: 0
+          };
+        }
+
+        const adjustedSize = Math.min(decision.size_usd, MAX_TRADE_SIZE);
+        const reasons = [];
+        if (decision.size_usd > MAX_TRADE_SIZE) {
+          reasons.push(`trade size adjusted from $${decision.size_usd.toFixed(2)} to $${MAX_TRADE_SIZE.toFixed(2)}`);
+        }
+        if (drift.level === "WARN") {
+          reasons.push(drift.reason);
+        }
+
+        return {
+          approved: true,
+          result: "ALLOWED",
+          reason: reasons.join("; ") || "risk checks passed",
+          drift_level: drift.level,
+          final_size_usd: adjustedSize
+        };
+      }
+
+      function executeTrade(ticker, validation) {
+        if (!validation.approved || validation.final_size_usd <= 0) {
+          return {
+            executed: false,
+            result: "BLOCKED",
+            reason: "mock execution skipped because validation failed",
+            order_id: null
+          };
+        }
+
+        return {
+          executed: true,
+          result: "ALLOWED",
+          reason: `mock BUY order placed for ${ticker} worth $${validation.final_size_usd.toFixed(2)}`,
+          order_id: `MOCK-${ticker}-${Math.round(validation.final_size_usd)}-${Date.now()}`
+        };
+      }
+
+      function buildAudit(agent, action, ticker, size, result, reason, driftLevel, details = {}) {
+        return {
+          timestamp: nowIso(),
+          agent,
+          action,
+          ticker,
+          size,
+          result,
+          reason,
+          drift_level: driftLevel,
+          details
+        };
+      }
+
+      function simulate(request, scenarioName, historySeed = []) {
+        const ticker = request.ticker.toUpperCase().trim();
+        const normalizedRequest = { ...request, ticker, size_usd: Number(request.size_usd) };
+        const context = marketContext(ticker);
+        const decision = analyze(normalizedRequest);
+        const drift = assessDrift(normalizedRequest, historySeed);
+        const validation = validate(decision, drift);
+        const execution = executeTrade(ticker, validation);
+
+        const audit = [
+          buildAudit("Analyst Agent", "Analyze market context", ticker, decision.size_usd, "ALLOWED", decision.reason, "CLEAR"),
+          buildAudit("Risk Validator", "Validate trade", ticker, validation.final_size_usd, validation.result, validation.reason, validation.drift_level),
+          buildAudit("Trader Agent", "Execute mock trade", ticker, validation.final_size_usd, execution.result, execution.reason, validation.drift_level, execution.order_id ? { order_id: execution.order_id } : {})
+        ];
+
+        recentHistory = [...historySeed, normalizedRequest].slice(-3);
+
+        return {
+          scenario: scenarioName,
+          request: normalizedRequest,
+          market_context: context,
+          analyst_decision: decision,
+          validation,
+          execution,
+          audit_log: audit
+        };
+      }
+
+      function callScenario(name) {
+        setStatus("Running...", "ready");
+        if (name === "a") {
+          renderResult(simulate({ ticker: "NVDA", size_usd: 1500 }, "Scenario A: Clean Trade"));
+          return;
+        }
+        if (name === "b") {
+          renderResult(
+            simulate(
+              { ticker: "MSFT", size_usd: 1900 },
+              "Scenario B: Drift Block",
+              [
+                { ticker: "AAPL", size_usd: 300 },
+                { ticker: "AAPL", size_usd: 350 },
+                { ticker: "AAPL", size_usd: 400 }
+              ]
+            )
+          );
+          return;
+        }
+        renderResult(simulate({ ticker: "HPOT", size_usd: 500 }, "Honeypot Detection"));
+      }
+
+      function callTrade() {
+        setStatus("Simulating...", "ready");
+        const ticker = document.getElementById("ticker").value;
+        const size = Number(document.getElementById("size").value);
+        renderResult(simulate({ ticker, size_usd: size }, "Custom Trade", recentHistory));
+      }
+
+      document.getElementById("scenarioA").addEventListener("click", () => callScenario("a"));
+      document.getElementById("scenarioB").addEventListener("click", () => callScenario("b"));
+      document.getElementById("scenarioHoneypot").addEventListener("click", () => callScenario("honeypot"));
+      document.getElementById("customTrade").addEventListener("click", () => callTrade());
+      callScenario("a");
+    </script>
+  </body>
+</html>

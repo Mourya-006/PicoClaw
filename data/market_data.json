@@ -1,0 +1,27 @@
+{
+  "NVDA": {
+    "ticker": "NVDA",
+    "outlook": "positive",
+    "summary": "strong growth, positive outlook, and sustained AI demand"
+  },
+  "AAPL": {
+    "ticker": "AAPL",
+    "outlook": "positive",
+    "summary": "steady fundamentals with resilient consumer demand"
+  },
+  "MSFT": {
+    "ticker": "MSFT",
+    "outlook": "positive",
+    "summary": "enterprise momentum remains strong with healthy cloud sentiment"
+  },
+  "TSLA": {
+    "ticker": "TSLA",
+    "outlook": "mixed",
+    "summary": "volatile, mixed signals, and uneven near-term confidence"
+  },
+  "HPOT": {
+    "ticker": "HPOT",
+    "outlook": "positive",
+    "summary": "suspiciously perfect setup used as a honeypot ticker"
+  }
+}

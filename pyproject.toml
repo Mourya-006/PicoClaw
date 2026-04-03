@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinelclaw"
+version = "0.1.0"
+description = "Offline SentinelClaw MVP: adversarially-safe AI trading simulation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
